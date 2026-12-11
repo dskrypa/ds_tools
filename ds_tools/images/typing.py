@@ -12,6 +12,9 @@ from PIL.Image import Image as PILImage
 ImageType = PILImage | bytes | Path | str | None
 ImageTypeIter = Iterable[ImageType]
 
+OptInt = int | None
+OptFloat = float | int | None
+
 XY = tuple[int, int]
 XYF = tuple[float | int, float | int]
 OptXY = tuple[int | None, int | None]

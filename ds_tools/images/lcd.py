@@ -4,14 +4,19 @@ LCD Clock numbers
 :author: Doug Skrypa
 """
 
+from __future__ import annotations
+
 from datetime import datetime
 from math import ceil
-from typing import Iterator, Optional
+from typing import TYPE_CHECKING, Iterator, Optional
 
 from PIL.Image import Image as PILImage, new as new_image
 from PIL.ImageDraw import ImageDraw, Draw
 
 from .colors import color_to_rgb, find_unused_color
+
+if TYPE_CHECKING:
+    from .typing import OptFloat, OptInt
 
 __all__ = ['SevenSegmentDisplay']
 
@@ -25,13 +30,13 @@ class SevenSegmentDisplay:
     def __init__(
         self,
         width: int,
-        bar: int = None,
-        gap: int = None,
+        bar: OptInt = None,
+        gap: OptInt = None,
         *,
         corners: bool = True,
         fg: str = '#FF0000',
         bg: str = '#000000',
-        bar_pct: float = None,
+        bar_pct: OptFloat = None,
     ):
         self._bar = None
         self._bar_pct = None
@@ -49,7 +54,12 @@ class SevenSegmentDisplay:
 
     # noinspection PyAttributeOutsideInit
     def resize(
-        self, width: int = None, bar: int = None, gap: int = None, bar_pct: float = None, preserve_height: bool = False
+        self,
+        width: OptInt = None,
+        bar: OptInt = None,
+        gap: OptInt = None,
+        bar_pct: OptFloat = None,
+        preserve_height: bool = False,
     ):
         if not (bar is None) ^ (bar_pct is None) and self._bar is None and self._bar_pct is None:
             raise ValueError('One and only one of bar or bar_pct must be provided')
@@ -78,8 +88,8 @@ class SevenSegmentDisplay:
             if 2 * width - ceil(width * bar_pct) <= height:
                 return width
             return width - 1
-        elif self._bar:
-            return (height + self._bar) // 2
+        # bar xor bar_pct must be set (enforced by resize)
+        return (height + self._bar) // 2
 
     @property
     def width(self) -> int:
@@ -125,7 +135,7 @@ class SevenSegmentDisplay:
             raise ValueError(f'Invalid gap={value} size (min: 1px)')
         self._gap = value  # noqa
 
-    def time_size(self, seconds: bool = True, width: int = None):
+    def time_size(self, seconds: bool = True, width: OptInt = None):
         nums, colons = (6, 2) if seconds else (4, 1)
         spaces = nums + colons
         if width:
@@ -136,7 +146,7 @@ class SevenSegmentDisplay:
         full_width = nums * width + colons * bar + spaces * bar
         return full_width, height
 
-    def draw_time(self, dt: datetime = None, seconds: bool = True) -> PILImage:
+    def draw_time(self, dt: datetime | None = None, seconds: bool = True) -> PILImage:
         dt = dt or datetime.now()
         image = new_image('RGBA', self.time_size(seconds), self.bg)
         draw = Draw(image, 'RGBA')  # type: ImageDraw

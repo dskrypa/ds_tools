@@ -12,7 +12,7 @@ from PIL import ImageFile
 from PIL.Image import Resampling, Image as PILImage
 
 try:
-    from pywt import wavedec2, waverec2
+    from pywt import wavedec2, waverec2  # pypi project name: PyWavelets
 except ImportError:
     wavedec2 = waverec2 = None
 
