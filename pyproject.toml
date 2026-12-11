@@ -63,6 +63,7 @@ pdf = ['pypdf2']
 socketio = ['flask_socketio', 'gevent']
 translate = ['googletrans']
 windows = ['pywin32']
+words = ['enchant']
 youtube = ['pytube3']
 
 [tool.setuptools]
