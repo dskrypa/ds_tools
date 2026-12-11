@@ -116,8 +116,7 @@ class WordleWord(Word):
         log.info(f'There are {possibilities:,d} possibilities to check...')
 
         must_include = self.good
-        for candidate_letters in product(*candidates):
-            candidate = ''.join(candidate_letters)
+        for candidate in map(''.join, product(*candidates)):  # noqa
             if set(candidate) > must_include:
                 yield candidate
 
@@ -140,9 +139,7 @@ class BeeWord(Word):
             candidates = [letters for _ in range(size)]
             possibilities: int = reduce(mul, map(len, candidates))  # noqa
             log.debug(f'There are {possibilities:,d} possibilities with {size=} to check...')
-
-            for candidate_letters in product(*candidates):
-                candidate = ''.join(candidate_letters)
+            for candidate in map(''.join, product(*candidates)):  # noqa
                 if set(candidate) > must_include:
                     yield candidate
 
