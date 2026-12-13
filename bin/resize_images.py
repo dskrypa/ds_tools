@@ -2,27 +2,19 @@
 
 from __future__ import annotations
 
-import sys
-from pathlib import Path
-
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, PROJECT_ROOT.joinpath('bin').as_posix())
-import _venv  # This will activate the venv, if it exists and is not already active
-
 import logging
 from functools import cached_property
-from typing import Optional, Union, Tuple
+from pathlib import Path
 
-from cli_command_parser import Command, Option, Counter, Positional, SubCommand, ParamGroup, Flag, inputs, main
+from cli_command_parser import Command, Option, Counter, Positional, SubCommand, ParamGroup, Flag, main
+from cli_command_parser.inputs import Path as IPath
 from PIL.Image import Image as PILImage, Resampling, open as image_open  # noqa
 
-sys.path.append(PROJECT_ROOT.as_posix())
-from ds_tools.__version__ import __author_email__, __version__
 from ds_tools.fs.paths import iter_files, relative_path
 from ds_tools.logging import init_logging
 
 log = logging.getLogger(__name__)
-Size = Union[float, Tuple[int, int]]
+Size = float | tuple[int, int]
 
 RESAMPLE_FILTERS = {
     'box': Resampling.BOX,
@@ -37,8 +29,8 @@ RESAMPLE_FILTERS = {
 class Resizer(Command, description='Resize Images'):
     sub_cmd = SubCommand()
     verbose = Counter('-v', help='Increase logging verbosity (can specify multiple times)')
-    output: Path = Option(
-        '-o', type=inputs.Path(type='dir', resolve=True), required=True, help='Output directory to store modified files'
+    output = Option(
+        '-o', type=IPath(type='dir', resolve=True), required=True, help='Output directory to store modified files'
     )
     # dry_run = Flag('-D', help='Print the actions that would be taken instead of taking them')
 
@@ -55,17 +47,17 @@ class Simple(Resizer):
         rename = Flag('-R', help='Rename files that have their resolution in the file name')
         filter = Option('-f', choices=['ALL', *RESAMPLE_FILTERS], default='lanczos', help='Resample the image using the specified filter')
     with ParamGroup('Size Options', mutually_exclusive=True):
-        multiplier: float = Option('-m', help='Scale both dimensions by the given amount')
-        size: tuple[int, int] = Option('-s', nargs=2, metavar='WIDTH HEIGHT', help='The width and height to use')
+        multiplier = Option('-m', type=float, help='Scale both dimensions by the given amount')
+        size = Option('-s', type=int, nargs=2, metavar='WIDTH HEIGHT', help='The width and height to use')
 
     def main(self):
         if self.filter == 'ALL':
             out_dirs = {(name, f): self.output.joinpath(name) for name, f in RESAMPLE_FILTERS.items()}
-            for out_dir in out_dirs:
-                if not out_dir.exists():
-                    out_dir.mkdir(parents=True)
         else:
             out_dirs = {(self.filter, RESAMPLE_FILTERS[self.filter]): self.output}
+
+        for out_dir in out_dirs.values():
+            out_dir.mkdir(parents=True, exist_ok=True)
 
         size = self.size or self.multiplier
         log.info(f'Using {size=}')
@@ -82,11 +74,11 @@ class Updown(Resizer):
         filter_1 = Option('-f1', choices=RESAMPLE_FILTERS, default='lanczos', help='Resample the image using the specified filter')
         filter_2 = Option('-f2', choices=RESAMPLE_FILTERS, default='lanczos', help='Resample the image using the specified filter')
     with ParamGroup('Size 1 Options', mutually_exclusive=True):
-        multiplier_1: float = Option('-m1', help='Scale both dimensions by the given amount')
-        size_1: tuple[int] = Option('-s1', nargs=2, metavar='WIDTH HEIGHT', help='The width and height to use')
+        multiplier_1 = Option('-m1', type=float, help='Scale both dimensions by the given amount')
+        size_1 = Option('-s1', type=int, nargs=2, metavar='WIDTH HEIGHT', help='The width and height to use')
     with ParamGroup('Size 2 Options', mutually_exclusive=True):
-        multiplier_2: float = Option('-m2', help='Scale both dimensions by the given amount')
-        size_2: tuple[int] = Option('-s2', nargs=2, metavar='WIDTH HEIGHT', help='The width and height to use')
+        multiplier_2 = Option('-m2', type=float, help='Scale both dimensions by the given amount')
+        size_2 = Option('-s2', type=int, nargs=2, metavar='WIDTH HEIGHT', help='The width and height to use')
 
     def main(self):
         filter_1 = RESAMPLE_FILTERS[self.filter_1]
@@ -101,10 +93,10 @@ class Updown(Resizer):
 
 
 class ImageFile:
-    def __init__(self, path: Path, image: Optional[PILImage] = None, original: Optional[ImageFile] = None):
+    def __init__(self, path: Path, image: PILImage | None = None, original: ImageFile | None = None):
         self.path = path
         self.image = image or image_open(path)      # type: PILImage
-        self._original = original                   # type: Optional['ImageFile']
+        self._original = original                   # type: ImageFile | None
 
     def __repr__(self) -> str:
         w, h = self.image.size

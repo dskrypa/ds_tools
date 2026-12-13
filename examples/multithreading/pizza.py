@@ -3,19 +3,11 @@
 This SHOULD need locks... but my guess is the GIL is making it work without them...
 """
 
-import sys
-from pathlib import Path
-
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, PROJECT_ROOT.joinpath('bin').as_posix())
-import _venv  # This will activate the venv, if it exists and is not already active
-
 import logging
 import time
 from random import randint
-from threading import RLock, Thread
+from threading import Thread
 
-sys.path.append(PROJECT_ROOT.as_posix())
 from ds_tools.argparsing import ArgParser
 from ds_tools.core.main import wrap_main
 from ds_tools.logging import init_logging
@@ -27,7 +19,7 @@ MAX_EAT_TIME = 4
 
 
 def parser():
-    parser = ArgParser(description='Extract and cleanup album zips')
+    parser = ArgParser(description='Classic pizza multithreading example')
     parser.add_argument('--people', '-p', type=int, default=5, help='Number of people to simulate')
     parser.add_argument('--slices', '-s', type=int, default=8, help='Number of slices per pizza')
     parser.include_common_args('verbosity')
