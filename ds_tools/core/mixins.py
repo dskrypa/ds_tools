@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from weakref import finalize
 
-__all__ = ['Finalizable']
+__all__ = ['Finalizable', 'MissingMixin']
 
 
 class Finalizable:
@@ -30,7 +30,7 @@ class Finalizable:
     _finalizer: finalize
     __close_attr: str | None = None
 
-    def __init_subclass__(cls, close_attr: str = None):
+    def __init_subclass__(cls, close_attr: str | None = None):
         if close_attr:
             cls.__close_attr = close_attr
 
@@ -55,3 +55,14 @@ class Finalizable:
 
     def __del__(self):
         self.close()
+
+
+class MissingMixin:
+    @classmethod
+    def _missing_(cls, value):
+        if isinstance(value, str):
+            try:
+                return cls._member_map_[value.upper()]  # noqa
+            except KeyError:
+                pass
+        return super()._missing_(value)  # noqa
