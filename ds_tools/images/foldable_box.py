@@ -351,7 +351,8 @@ class PaperSize:
 PAPER_SIZES = {
     ps.name: ps
     for ps in (
+        PaperSize('ANY', float('inf'), float('inf'), SizeUnit.PIXELS),
         PaperSize('Letter', 8.5, 11, SizeUnit.INCHES),
-        PaperSize('A4', 210, 297, SizeUnit.MM)
+        PaperSize('A4', 210, 297, SizeUnit.MM),
     )
 }

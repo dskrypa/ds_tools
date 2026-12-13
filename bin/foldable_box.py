@@ -69,14 +69,17 @@ class FoldableBoxCLI(Command, option_name_mode='*-'):
         return box_cls(width_px, height_px, depth_px, flap_px, self.inner_flap)
 
     def get_paper_size(self, box: ClosedBox | OpenBox) -> tuple[int, int]:
+        if self.paper_size == 'ANY':
+            return box.image_size.size
+
         allowed_sizes = list(self._allowed_paper_sizes())
         for paper_size in allowed_sizes:
             if box.image_size <= paper_size:
                 return paper_size.size
 
         raise ValueError(
-            f'The flat box size ({box.image_size}) is too large for the paper size ({allowed_sizes[0]})'
-            f' with orientation={self.orientation!r}'
+            f'The flat box size ({box.image_size}) is too large for the paper size={self.paper_size!r}'
+            f' ({allowed_sizes[0]}) with orientation={self.orientation!r}'
         )
 
     def _allowed_paper_sizes(self):
