@@ -69,24 +69,22 @@ class FoldableBoxCLI(Command, option_name_mode='*-'):
         return box_cls(width_px, height_px, depth_px, flap_px, self.inner_flap)
 
     def get_paper_size(self, box: ClosedBox | OpenBox) -> tuple[int, int]:
-        paper_size_px = PAPER_SIZES[self.paper_size].size_px(self.dpi)
-        match self.orientation:
-            case 'portrait':
-                if box.image_size <= paper_size_px:
-                    return paper_size_px.size
-            case 'landscape':
-                rotated = paper_size_px.rotate()
-                if box.image_size <= rotated:
-                    return rotated.size
-            case 'auto':
-                for paper_size in (paper_size_px.rotate(), paper_size_px):
-                    if box.image_size <= paper_size:
-                        return paper_size.size
+        allowed_sizes = list(self._allowed_paper_sizes())
+        for paper_size in allowed_sizes:
+            if box.image_size <= paper_size:
+                return paper_size.size
 
         raise ValueError(
-            f'The flat box size ({box.image_size}) is too large for the paper size ({paper_size_px})'
+            f'The flat box size ({box.image_size}) is too large for the paper size ({allowed_sizes[0]})'
             f' with orientation={self.orientation!r}'
         )
+
+    def _allowed_paper_sizes(self):
+        paper_size_px = PAPER_SIZES[self.paper_size].size_px(self.dpi)
+        if self.orientation in ('auto', 'landscape'):
+            yield paper_size_px.rotate()
+        if self.orientation in ('auto', 'portrait'):
+            yield paper_size_px
 
 
 if __name__ == '__main__':
